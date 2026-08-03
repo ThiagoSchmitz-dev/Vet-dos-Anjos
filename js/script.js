@@ -1,204 +1,45 @@
-/* ==========================================================
-   VET DOS ANJOS
-   JAVASCRIPT
-========================================================== */
+(() => {
+  const header = document.querySelector('.header');
+  const backTop = document.querySelector('.back-top');
+  const menuButton = document.querySelector('.menu-mobile');
+  const navbar = document.querySelector('.navbar');
+  const faqButtons = document.querySelectorAll('.faq-question');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  const updateScrollState = () => {
+    header?.classList.toggle('active', window.scrollY > 20);
+    backTop?.classList.toggle('show', window.scrollY > 500);
+  };
 
-/* ==========================================================
-   ELEMENTOS
-========================================================== */
+  window.addEventListener('scroll', updateScrollState, { passive: true });
+  updateScrollState();
 
-const header = document.querySelector(".header");
+  menuButton?.addEventListener('click', () => {
+    const isOpen = navbar.classList.toggle('open');
+    menuButton.setAttribute('aria-expanded', String(isOpen));
+    menuButton.setAttribute('aria-label', isOpen ? 'Fechar menu' : 'Abrir menu');
+    menuButton.querySelector('i').className = isOpen ? 'fa-solid fa-xmark' : 'fa-solid fa-bars';
+    document.body.classList.toggle('menu-open', isOpen);
+  });
 
-const backTop = document.querySelector(".back-top");
+  navbar?.addEventListener('click', ({ target }) => {
+    if (target.closest('a') && navbar.classList.contains('open')) menuButton?.click();
+  });
 
-const mobileActions = document.querySelector(".mobile-actions");
-
-const faqItems = document.querySelectorAll(".faq-item");
-
-const menuButton = document.querySelector(".menu-mobile");
-
-const navbar = document.querySelector(".navbar");
-
-
-/* ==========================================================
-   FUNÇÕES
-========================================================== */
-function headerScroll(){
-
-    if(window.scrollY > 40){
-
-        header.classList.add("active");
-
-    }else{
-
-        header.classList.remove("active");
-
-    }
-
-}function toggleBackTop(){
-
-    if(window.scrollY > 500){
-
-        backTop.classList.add("show");
-
-    }else{
-
-        backTop.classList.remove("show");
-
-    }
-
-}
-function toggleFaq(item){
-
-    faqItems.forEach(faq=>{
-
-        if(faq!==item){
-
-            faq.classList.remove("active");
-
-        }
-
+  faqButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const answer = document.getElementById(button.getAttribute('aria-controls'));
+      const isOpen = button.getAttribute('aria-expanded') === 'true';
+      faqButtons.forEach((otherButton) => {
+        const otherAnswer = document.getElementById(otherButton.getAttribute('aria-controls'));
+        otherButton.setAttribute('aria-expanded', 'false');
+        if (otherAnswer) otherAnswer.hidden = true;
+      });
+      button.setAttribute('aria-expanded', String(!isOpen));
+      if (answer) answer.hidden = isOpen;
     });
+  });
 
-    item.classList.toggle("active");
-
-}
-function toggleMobileActions(){
-
-    const footer = document.querySelector(".footer");
-
-    const footerTop = footer.getBoundingClientRect().top;
-
-    const viewportHeight = window.innerHeight;
-
-    if(window.innerWidth <= 768){
-
-        if(footerTop <= viewportHeight){
-
-            mobileActions.style.opacity = "0";
-            mobileActions.style.pointerEvents = "none";
-
-        }else{
-
-            mobileActions.style.opacity = "1";
-            mobileActions.style.pointerEvents = "auto";
-
-        }
-
-    }
-
-}
-function smoothScroll(){
-
-    const links = document.querySelectorAll('a[href^="#"]');
-
-    links.forEach(link=>{
-
-        link.addEventListener("click",(e)=>{
-
-            const target = document.querySelector(
-
-                link.getAttribute("href")
-
-            );
-
-            if(!target) return;
-
-            e.preventDefault();
-
-            target.scrollIntoView({
-
-                behavior:"smooth"
-
-            });
-
-        });
-
-    });
-
-}
-/* ==========================================================
-   EVENTOS
-========================================================== */
-window.addEventListener("scroll", headerScroll);
-window.addEventListener("scroll", toggleBackTop);
-backTop.addEventListener("click", () => {
-
-    window.scrollTo({
-
-        top:0,
-
-        behavior:"smooth"
-
-    });
-
-});
-faqItems.forEach(item=>{
-
-    const question=item.querySelector(".faq-question");
-
-    const answer=item.querySelector(".faq-answer");
-
-    question.addEventListener("click",()=>{
-
-        toggleFaq(item);
-
-        if(item.classList.contains("active")){
-
-            answer.style.maxHeight=
-
-            answer.scrollHeight+"px";
-
-        }else{
-
-            answer.style.maxHeight=0;
-
-        }
-
-        faqItems.forEach(other=>{
-
-            if(other!==item){
-
-                other.querySelector(".faq-answer").style.maxHeight=0;
-
-            }
-
-        });
-
-    });
-
-});
-function toggleMobileActions(){
-
-    const footer = document.querySelector(".footer");
-
-    const footerTop = footer.getBoundingClientRect().top;
-
-    const viewportHeight = window.innerHeight;
-
-    if(window.innerWidth <= 768){
-
-        if(footerTop <= viewportHeight){
-
-            mobileActions.style.opacity = "0";
-            mobileActions.style.pointerEvents = "none";
-
-        }else{
-
-            mobileActions.style.opacity = "1";
-            mobileActions.style.pointerEvents = "auto";
-
-        }
-
-    }
-
-}
-smoothScroll();
-headerScroll();
-
-toggleBackTop();
-
-toggleMobileActions();
-
-smoothScroll();
+  backTop?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' }));
+  document.querySelector('[data-current-year]').textContent = new Date().getFullYear();
+})();
